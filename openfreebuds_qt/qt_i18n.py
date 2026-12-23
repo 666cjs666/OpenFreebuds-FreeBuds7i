@@ -8,7 +8,23 @@ def get_anc_level_names():
         "ultra": QApplication.translate("OfbDeviceAncLevelTrayMenu", "Ultra"),
         "dynamic": QApplication.translate("OfbDeviceAncLevelTrayMenu", "Dynamic"),
         "voice_boost": QApplication.translate("OfbDeviceAncLevelTrayMenu", "Voice boost"),
-        "adaptive": QApplication.translate("OfbDeviceAncLevelTrayMenu", "Adaptive"),
+    }
+
+
+def get_spatial_audio_mode_names():
+    return {
+        "off": QApplication.translate("SpatialAudioName", "Off"),
+        "fixed": QApplication.translate("SpatialAudioName", "Fixed"),
+        "head_tracking": QApplication.translate("SpatialAudioName", "Head tracking"),
+    }
+
+
+def get_spatial_audio_scene_names():
+    return {
+        "default": QApplication.translate("SpatialAudioName", "Default"),
+        "audio_theater": QApplication.translate("SpatialAudioName", "Audio theater"),
+        "cinema": QApplication.translate("SpatialAudioName", "Cinema"),
+        "concert_hall": QApplication.translate("SpatialAudioName", "Concert hall"),
     }
 
 
@@ -24,9 +40,6 @@ def get_eq_preset_names():
         "equalizer_preset_podcast": QApplication.translate("EqPresetName", "Podcast"),
         "equalizer_preset_game": QApplication.translate("EqPresetName", "Game"),
         "equalizer_preset_sport": QApplication.translate("EqPresetName", "Sport"),
-        "equalizer_preset_adaptive_eq": QApplication.translate("EqPresetName", "Adaptive EQ"),
-        "equalizer_preset_tchaikovsky_balance": QApplication.translate("EqPresetName", "Tchaikovsky: Balanced"),
-        "equalizer_preset_tchaikovsky_concert": QApplication.translate("EqPresetName", "Tchaikovsky: Concert"),
     }
 
 

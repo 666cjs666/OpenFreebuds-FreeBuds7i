@@ -1,21 +1,34 @@
 <div align="center">
 <img src="docs/logo.png" width="192px" alt="" />
-<h1>OpenFreebuds</h1>
-<p>Desktop application to manage wireless headphones from HUAWEI/Honor</p>
+<h1>OpenFreebuds (HUAWEI FreeBuds 7i Enhanced Fork)</h1>
+<p>Desktop application to manage wireless headphones from HUAWEI/Honor — with <b>HUAWEI FreeBuds 7i</b>, <b>Spatial Audio</b>, and <b>Head Motion Control</b> support</p>
 <p>
-<img src="https://img.shields.io/github/v/release/melianmiko/openfreebuds" alt="Last release"/>
-<img src="https://img.shields.io/aur/last-modified/openfreebuds" alt="Last AUR release"/>
-<a href="https://github.com/melianmiko/OpenFreebuds/actions/workflows/on_push.yml">
-<img src="https://github.com/melianmiko/OpenFreebuds/actions/workflows/on_push.yml/badge.svg" alt="Test build status"/>
-</a>
-</p>
-<p>
-<a href="https://mmk.pw/en/openfreebuds"><b>💿 Download binaries</b></a> | <a href="https://mmk.pw/en/openfreebuds/help/"><b>❓ FAQ</b></a>
+<a href="./README_zh-CN.md"><b>🇨🇳 简体中文说明</b></a> | <a href="#windows-quick-start-for-freebuds-7i"><b>🚀 Windows Quick Start</b></a> | <a href="#support--donate"><b>☕ Donate / 打赏支持</b></a>
 </p>
 <p>
 <img alt="Tray menu preview" src="docs/preview_0.png" />
 </p>
 </div>
+
+> **Fork Notice (GPL-3.0):** This repository is a community fork of [melianmiko/OpenFreebuds](https://github.com/melianmiko/OpenFreebuds), licensed under [GNU GPL v3.0](./LICENSE).
+>
+> **What's added in this fork:**
+> - ✅ Full **[HUAWEI FreeBuds 7i](./docs/devices/HUAWEI_FreeBuds_7i.md)** driver (`000163` / `BTFT0025`, verified on HarmonyOS `6.1.0.230`): battery (L/R/Case), ANC levels (Dynamic/Ultra/Normal/Comfort) & Awareness Voice Boost, 10-band custom EQ, gestures, wear detection, low latency, voice language, and dual-connect.
+> - ✅ **Spatial Audio (`0x2B/0xB4` feature `0x18`)**: Switch between **Off / Fixed / Head tracking** directly from the **Sound quality** settings page and the **system tray right-click menu**.
+> - ✅ **Head Motion Control (`0x2B/0xB4` feature `0x0B`)**: Toggle nod-to-answer / shake-to-reject calls in **Other settings**.
+> - ✅ **Windows & Chinese Locale Fixes**: Auto-detect `zh_CN` → `zh-CN.qm`, UTF-8 config encoding fix, optional `OPENFREEBUDS_STORAGE` portable data directory, and a one-click Windows setup script.
+>
+> Protocol references for FreeBuds 7i & `2BB4` extended features are credited to [ByteJuno/HuaweiPods-ColorOS](https://github.com/ByteJuno/HuaweiPods-ColorOS).
+
+### Windows Quick Start (for FreeBuds 7i)
+
+1. Pair and connect your **HUAWEI FreeBuds 7i** via Windows Bluetooth settings.
+2. Make sure **Python 3.12** is installed (from [python.org](https://www.python.org/downloads/)).
+3. Clone or download this repository, open PowerShell in the repo folder, and run:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\windows_quick_setup.ps1
+   ```
+   This sets up an isolated `.venv` inside the folder, compiles Qt UI & translations, creates a Desktop shortcut, and launches OpenFreebuds automatically.
 
 This application allows to control HUAWEI FreeBuds earphone settings from PC. Check exact battery level, toggle noise cancellation, control built-in equalizer, change gestures, and all other in-device settings and features are now available without official mobile application.
 
@@ -60,16 +73,14 @@ If your device isn't listed here, you could try to use it with profile for other
 - [HUAWEI FreeBuds 4i](./docs/devices/HUAWEI_FreeBuds_4i.md)
   - **HONOR Earbuds 2 / 2 SE / 2 Lite** is same
 - [HONOR Earbuds S2](./docs/devices/HONOR_Earbuds_S2.md)
-- [HONOR Earbuds X10 Pro](./docs/devices/HONOR_Earbuds_X10_Pro.md)
 - [HUAWEI FreeBuds 5i](./docs/devices/HUAWEI_FreeBuds_5i.md)
 - [HUAWEI FreeBuds 6i](./docs/devices/HUAWEI_FreeBuds_6i.md)
 - [HUAWEI FreeBuds 7](./docs/devices/HUAWEI_FreeBuds_7.md)
-- [HUAWEI FreeBuds 7i](./docs/devices/HUAWEI_FreeBuds_7i.md)
+- [HUAWEI FreeBuds 7i](./docs/devices/HUAWEI_FreeBuds_7i.md) ⭐ *(Added in this fork, with Spatial Audio & Head Motion Control)*
 - [HUAWEI FreeBuds Pro](./docs/devices/HUAWEI_FreeBuds_Pro.md)
 - [HUAWEI FreeBuds Pro 2](./docs/devices/HUAWEI_FreeBuds_Pro_2.md)
 - [HUAWEI FreeBuds Pro 3](./docs/devices/HUAWEI_FreeBuds_Pro_3.md)
 - [HUAWEI FreeBuds Pro 4](./docs/devices/HUAWEI_FreeBuds_Pro_4.md)
-- [HUAWEI FreeBuds Pro 5](./docs/devices/HUAWEI_FreeBuds_Pro_5.md)
 - [HUAWEI FreeBuds SE](./docs/devices/HUAWEI_FreeBuds_SE.md)
 - [HUAWEI FreeBuds SE 2](./docs/devices/HUAWEI_FreeBuds_SE_2.md)
 - [HUAWEI FreeBuds SE 4 ANC](./docs/devices/HUAWEI_FreeBuds_SE_4.md)
@@ -137,3 +148,28 @@ Build from sources
   - Windows: `just win32`;
   - Linux: `just debian fedora`;
   - macOS: `just macos`.
+
+---
+
+## Credits & License
+
+- Original project: [melianmiko/OpenFreebuds](https://github.com/melianmiko/OpenFreebuds) (GPL-3.0)
+- FreeBuds 7i / Spatial Audio protocol reference: [ByteJuno/HuaweiPods-ColorOS](https://github.com/ByteJuno/HuaweiPods-ColorOS)
+- Licensed under the [GNU General Public License v3.0](./LICENSE).
+
+## Support & Donate
+
+If this FreeBuds 7i adaptation helps you enjoy your earbuds on Windows/PC, feel free to buy me a coffee!
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><b>微信赞赏 (WeChat Pay)</b></td>
+    <td align="center"><b>支付宝赞赏 (Alipay)</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/sponsor/wechat_pay.jpg" width="240" alt="WeChat Pay QR Code" /></td>
+    <td align="center"><img src="docs/sponsor/alipay.jpg" width="240" alt="Alipay QR Code" /></td>
+  </tr>
+</table>
+</div>

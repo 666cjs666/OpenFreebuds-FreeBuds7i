@@ -1,21 +1,34 @@
 <div align="center">
 <img src="docs/logo.png" width="192px" alt="" />
-<h1>OpenFreebuds</h1>
-<p>在 PC 上管理华为/Honor 无线耳机的桌面应用</p>
+<h1>OpenFreebuds（华为 FreeBuds 7i 适配增强版）</h1>
+<p>在 Windows / Linux 上管理华为/荣耀无线耳机的桌面应用 —— 新增 <b>HUAWEI FreeBuds 7i</b> 完整适配、<b>空间音频</b> 与 <b>头部动作控制</b></p>
 <p>
-<img src="https://img.shields.io/github/v/release/melianmiko/openfreebuds" alt="Last release"/>
-<img src="https://img.shields.io/aur/last-modified/openfreebuds" alt="Last AUR release"/>
-<a href="https://github.com/melianmiko/OpenFreebuds/actions/workflows/on_push.yml">
-<img src="https://github.com/melianmiko/OpenFreebuds/actions/workflows/on_push.yml/badge.svg" alt="Test build status"/>
-</a>
-</p>
-<p>
-<a href="https://mmk.pw/en/openfreebuds"><b>💿 下载安装包</b></a> | <a href="https://mmk.pw/en/openfreebuds/help/"><b>❓ 常见问题</b></a>
+<a href="./README.md"><b>🌐 English README</b></a> | <a href="#windows-一键安装与使用freebuds-7i-推荐"><b>🚀 Windows 一键部署</b></a> | <a href="#赞赏支持"><b>☕ 请我喝杯咖啡</b></a>
 </p>
 <p>
 <img alt="Tray menu preview" src="docs/preview_0.png" />
 </p>
 </div>
+
+> **分支说明（GPL-3.0）**：本项目基于开源项目 [melianmiko/OpenFreebuds](https://github.com/melianmiko/OpenFreebuds) 进行二次适配与功能增强，遵循原项目 [GNU GPL v3.0](./LICENSE) 开源协议。
+>
+> **本版本新增与改进**：
+> - ✅ 完整适配 **[HUAWEI FreeBuds 7i](./docs/devices/HUAWEI_FreeBuds_7i.md)**（产品 ID `000163` / `BTFT0025`，已在 HarmonyOS `6.1.0.230` 真机实测）：左/右耳及充电盒电量、降噪档位（智慧动态/深度/均衡/轻度）与透传人声增强、内置与 10 段自定义均衡器（适配 7i 专用写入操作码）、手势自定义、佩戴检测、低延迟模式、提示音语言与双设备管理。
+> - ✅ 新增 **空间音频（Spatial Audio）** 控制：支持 **关闭 / 固定 / 头部跟踪** 三档切换，同时集成在主窗口「音质」页与右下角**系统托盘右键菜单**中。
+> - ✅ 新增 **头部动作控制** 开关：在「其他设置」页一键开关点头接听 / 摇头拒接电话。
+> - ✅ 修复中文 Windows 兼容性：自动匹配 `zh-CN.qm` 简体中文界面、强制配置文件 UTF-8 读写、支持 `OPENFREEBUDS_STORAGE` 自定义数据目录（可整套部署在 D 盘不占 C 盘），并提供 Windows 一键部署脚本。
+>
+> FreeBuds 7i 与 `2BB4` 扩展协议参考致谢 [ByteJuno/HuaweiPods-ColorOS](https://github.com/ByteJuno/HuaweiPods-ColorOS)。
+
+### Windows 一键安装与使用（FreeBuds 7i 推荐）
+
+1. 先在 Windows「设置 → 蓝牙和其他设备」中配对并连接你的 **HUAWEI FreeBuds 7i**。
+2. 确保电脑已安装 **Python 3.12**（前往 [python.org](https://www.python.org/downloads/) 下载安装，安装时勾选 `Add Python to PATH`）。
+3. 下载或克隆本仓库到任意目录（例如 `D:\OpenFreebuds`），在该目录打开 PowerShell 并运行：
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\windows_quick_setup.ps1
+   ```
+   脚本会自动在当前目录创建独立虚拟环境 `.venv`、安装全部依赖、编译界面与简体中文翻译、生成桌面快捷方式并自动启动软件。
 
 OpenFreebuds 让你在 PC 上直接控制华为 FreeBuds 等无线耳机的各项设置。查看精确电量、切换降噪模式、调节内置均衡器、更改手势操作——无需安装手机应用即可在电脑上完成所有设备内设置。
 
@@ -41,12 +54,12 @@ OpenFreebuds 让你在 PC 上直接控制华为 FreeBuds 等无线耳机的各�
   - **HONOR Earbuds 2 / 2 SE / 2 Lite** 通用
 - [HUAWEI FreeBuds 5i](./docs/devices/HUAWEI_FreeBuds_5i.md)
 - [HUAWEI FreeBuds 6i](./docs/devices/HUAWEI_FreeBuds_6i.md)
-- [HUAWEI FreeBuds 7i](./docs/devices/HUAWEI_FreeBuds_7i.md)
+- [HUAWEI FreeBuds 7](./docs/devices/HUAWEI_FreeBuds_7.md)
+- [HUAWEI FreeBuds 7i](./docs/devices/HUAWEI_FreeBuds_7i.md) ⭐ *（本分支新增，支持降噪、空间音频与头部动作控制）*
 - [HUAWEI FreeBuds Pro](./docs/devices/HUAWEI_FreeBuds_Pro.md)
 - [HUAWEI FreeBuds Pro 2](./docs/devices/HUAWEI_FreeBuds_Pro_2.md)
 - [HUAWEI FreeBuds Pro 3](./docs/devices/HUAWEI_FreeBuds_Pro_3.md)
   - **HUAWEI FreeBuds Pro 4** 通用
-- [HUAWEI FreeBuds Pro 5](./docs/devices/HUAWEI_FreeBuds_Pro_5.md)
 - [HUAWEI FreeBuds SE](./docs/devices/HUAWEI_FreeBuds_SE.md)
 - [HUAWEI FreeBuds SE 2](./docs/devices/HUAWEI_FreeBuds_SE_2.md)
 - [HUAWEI FreeBuds SE 4 ANC](./docs/devices/HUAWEI_FreeBuds_SE_4.md)
@@ -133,3 +146,28 @@ just prepare build
 ---
 
 ![Extra dialogs preview](docs/preview_2.png)
+
+---
+
+## 致谢与开源协议
+
+- 原项目：[melianmiko/OpenFreebuds](https://github.com/melianmiko/OpenFreebuds)（GNU GPL v3.0）
+- FreeBuds 7i 与空间音频协议参考：[ByteJuno/HuaweiPods-ColorOS](https://github.com/ByteJuno/HuaweiPods-ColorOS)
+- 本项目继续遵循 [GNU General Public License v3.0](./LICENSE) 开源发布。
+
+## 赞赏支持
+
+如果这个 FreeBuds 7i 电脑端适配版本帮到了你，欢迎请作者喝杯咖啡 ☕ 感谢支持！
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><b>微信支付</b></td>
+    <td align="center"><b>支付宝</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/sponsor/wechat_pay.jpg" width="240" alt="微信收款码" /></td>
+    <td align="center"><img src="docs/sponsor/alipay.jpg" width="240" alt="支付宝收款码" /></td>
+  </tr>
+</table>
+</div>

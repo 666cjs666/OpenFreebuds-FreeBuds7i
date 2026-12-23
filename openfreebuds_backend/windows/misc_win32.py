@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 import winreg
@@ -18,6 +19,10 @@ no_console.dwFlags |= subprocess.STARTF_USESHOWWINDOW
 
 
 def get_app_storage_path():
+    env_storage = os.environ.get("OPENFREEBUDS_STORAGE")
+    if env_storage:
+        return Path(env_storage)
+
     # In portable mode, store all app-related data near executable
     if IS_PORTABLE:
         return Path(sys.executable).parent / "data"

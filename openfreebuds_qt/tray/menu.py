@@ -11,6 +11,7 @@ from openfreebuds_qt.tray.dialogs import OfbQtDependencyMissingDialog
 from openfreebuds_qt.tray.menu_anc_level import OfbDeviceAncLevelTrayMenu
 from openfreebuds_qt.tray.menu_dual_connect import OfbDeviceDualConnectTrayMenu
 from openfreebuds_qt.tray.menu_equalizer import OfbDeviceEqualizerTrayMenu
+from openfreebuds_qt.tray.menu_spatial_audio import OfbDeviceSpatialAudioTrayMenu
 from openfreebuds_qt.tray.menu_generic import OfbQtTrayMenuCommon
 from openfreebuds_qt.utils.core_event import OfbCoreEvent
 from openfreebuds_qt.utils.report_tool import OfbQtReportTool
@@ -70,6 +71,9 @@ class OfbQtTrayMenu(OfbQtTrayMenuCommon):
         self.anc_level_submenu = OfbDeviceAncLevelTrayMenu(self, ofb)
         self.anc_level_action = self.add_menu(self.anc_level_submenu)
         self.anc_level_action.setVisible(False)
+        self.spatial_audio_submenu = OfbDeviceSpatialAudioTrayMenu(self, ofb)
+        self.spatial_audio_action = self.add_menu(self.spatial_audio_submenu)
+        self.spatial_audio_action.setVisible(False)
         self.add_separator()
 
         # Extras
@@ -99,6 +103,10 @@ class OfbQtTrayMenu(OfbQtTrayMenuCommon):
             self.disconnect_action.setVisible(self.is_connected)
             self.set_section_visible(self.battery_section, self.is_connected)
             self.set_section_visible(self.anc_section, self.is_connected)
+            self.spatial_audio_action.setVisible(
+                self.is_connected
+                and await self.ofb.get_property("sound", "spatial_audio_mode", None) is not None
+            )
             self.equalizer_action.setVisible(
                 self.is_connected
                 and self.config.get("ui", "tray_show_equalizer", False)
@@ -125,6 +133,12 @@ class OfbQtTrayMenu(OfbQtTrayMenuCommon):
 
             if event.is_changed("sound") or self.first_time_render:
                 await self.equalizer_submenu.update_ui()
+                sound = await self.ofb.get_property("sound")
+                if sound is not None and "spatial_audio_mode" in sound:
+                    self.spatial_audio_action.setVisible(True)
+                    self.spatial_audio_submenu.on_update(sound)
+                else:
+                    self.spatial_audio_action.setVisible(False)
 
             if event.is_changed("dual_connect") or self.first_time_render:
                 await self.dual_connect_submenu.update_ui()

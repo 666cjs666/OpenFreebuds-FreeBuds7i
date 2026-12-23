@@ -3,14 +3,14 @@ import json
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QSlider, QMenu, QInputDialog, QMessageBox, QFileDialog
+from PyQt6.QtWidgets import QSlider, QMenu, QInputDialog, QMessageBox, QFileDialog, QGroupBox, QGridLayout, QLabel, QComboBox
 from qasync import asyncSlot
 
 from openfreebuds.exceptions import OfbTooManyItemsError
 from openfreebuds.utils.logger import create_logger
 from openfreebuds_qt.app.module.common import OfbQtCommonModule
 from openfreebuds_qt.designer.sound_quality import Ui_OfbQtSoundQualityModule
-from openfreebuds_qt.qt_i18n import get_eq_preset_names
+from openfreebuds_qt.qt_i18n import get_eq_preset_names, get_spatial_audio_mode_names
 from openfreebuds_qt.utils import get_img_colored
 from openfreebuds_qt.utils.async_dialog import run_dialog_async
 from openfreebuds_qt.utils.core_event import OfbCoreEvent
@@ -24,6 +24,7 @@ class OfbQtSoundQualityModule(Ui_OfbQtSoundQualityModule, OfbQtCommonModule):
         super().__init__(*args, **kwargs)
 
         self.eq_preset_option_names = get_eq_preset_names()
+        self.spatial_mode_option_names = get_spatial_audio_mode_names()
 
         self.menu_actions = [
             (self.tr("New preset…"), self.new_preset),
@@ -47,11 +48,13 @@ class OfbQtSoundQualityModule(Ui_OfbQtSoundQualityModule, OfbQtCommonModule):
         self.dialog_too_many_presets.setWindowModality(Qt.WindowModality.WindowModal)
 
         self._eq_last_options: list[str] = []
+        self._spatial_last_options: list[str] = []
         self._eq_rows: list[QSlider] = []
         self._last_preset_data: list[int] = []
         self._last_copy_options: list[str] = []
 
         self.setupUi(self)
+        self._setup_spatial_audio_ui()
 
         self.undo_btn.setIcon(
             QIcon(get_img_colored("undo", self.palette().text().color().getRgb()))
@@ -69,6 +72,23 @@ class OfbQtSoundQualityModule(Ui_OfbQtSoundQualityModule, OfbQtCommonModule):
         for i in range(10):
             self._add_slider(i)
         self.custom_eq.setVisible(False)
+
+    def _setup_spatial_audio_ui(self):
+        self.spatial_root = QGroupBox(self.tr("Spatial audio"), self)
+        layout = QGridLayout(self.spatial_root)
+        self.spatial_label = QLabel(self.tr("Mode:"), self.spatial_root)
+        self.spatial_mode_box = QComboBox(self.spatial_root)
+        self.spatial_hint = QLabel(
+            self.tr("Switch spatial audio between Off, Fixed, and Head tracking."),
+            self.spatial_root,
+        )
+        self.spatial_hint.setWordWrap(True)
+        layout.addWidget(self.spatial_label, 0, 0)
+        layout.addWidget(self.spatial_mode_box, 0, 1)
+        layout.addWidget(self.spatial_hint, 1, 0, 1, 2)
+        self.spatial_mode_box.currentIndexChanged.connect(self.on_spatial_mode_change)
+        self.spatial_root.setVisible(False)
+        self.verticalLayout_2.insertWidget(2, self.spatial_root)
 
     def _add_slider(self, i):
         lock = asyncio.Lock()
@@ -112,6 +132,19 @@ class OfbQtSoundQualityModule(Ui_OfbQtSoundQualityModule, OfbQtCommonModule):
                 self.sq_radio_sound.setChecked(False)
                 self.sq_radio_connection.setChecked(False)
 
+        if event.is_changed("sound", "spatial_audio_mode"):
+            value = sound.get("spatial_audio_mode")
+            options = sound.get("spatial_audio_mode_options")
+            self.spatial_root.setVisible(value is not None and options is not None)
+            if options is not None:
+                self._spatial_last_options = list(options.split(","))
+                fill_combo_box(
+                    self.spatial_mode_box,
+                    self._spatial_last_options,
+                    self.spatial_mode_option_names,
+                    value,
+                )
+
         if event.is_changed("sound", "equalizer_preset"):
             value = sound.get("equalizer_preset")
             options = sound.get("equalizer_preset_options")
@@ -152,6 +185,14 @@ class OfbQtSoundQualityModule(Ui_OfbQtSoundQualityModule, OfbQtCommonModule):
     async def on_sq_set_quality(self):
         async with qt_error_handler("OfbQtSoundQualityModule_SetQuality", self.ctx):
             await self.ofb.set_property("sound", "quality_preference", "sqp_quality")
+
+    @asyncSlot(int)
+    async def on_spatial_mode_change(self, index: int):
+        if index < 0 or index >= len(self._spatial_last_options):
+            return
+        async with qt_error_handler("OfbQtSoundQualityModule_ChangeSpatialMode", self.ctx):
+            value = self._spatial_last_options[index]
+            await self.ofb.set_property("sound", "spatial_audio_mode", value)
 
     @asyncSlot(int)
     async def on_eq_preset_change(self, index: int):

@@ -12,17 +12,11 @@ KNOWN_BUILT_IN_PRESETS = {
     3: "equalizer_preset_treble",
     9: "equalizer_preset_voices",
 }
-FAKE_BUILT_IN_PRESETS = [
-    (-56, "equalizer_preset_symphony", "0f0f0afb0f190ffb322d"),
-    (-55, "equalizer_preset_hi_fi_live", "fb141e0a0000e7f60a00"),
-]
+FAKE_BUILT_IN_PRESETS = []
 FAKE_BUILT_IN_PRESETS_COPY_NAME = {
     "equalizer_preset_symphony": "Symphony (copy)",
     "equalizer_preset_hi_fi_live": "Hi-Fi Live (Copy)",
 }
-
-FAKE_BUILT_IN_PRESET_IDS = {i for i, _, _ in FAKE_BUILT_IN_PRESETS}
-EQ_LABEL_MAX_BYTES = 24
 
 log = create_logger("OfbHuaweiEqualizerPresetHandler")
 
@@ -52,6 +46,7 @@ class OfbHuaweiEqualizerPresetHandler(OfbDriverHandlerHuawei):
             w_extra_presets: Optional[list[tuple[int, str, str]]] = None,
             w_hide_custom_labels: Optional[list[str]] = None,
             w_raw_packets: Optional[dict[int, bytes]] = None,
+            w_custom_write_action: int = 1,
     ):
         """
         Equalizer configuration handler
@@ -71,6 +66,7 @@ class OfbHuaweiEqualizerPresetHandler(OfbDriverHandlerHuawei):
         self.w_create_options = w_create_options
         self.w_hide_custom_labels = w_hide_custom_labels or []
         self.w_raw_packets = w_raw_packets or {}
+        self.w_custom_write_action = w_custom_write_action
         self.w_options_predefined: bool = w_presets is not None
 
         self.changes_saved: bool = True
@@ -138,7 +134,7 @@ class OfbHuaweiEqualizerPresetHandler(OfbDriverHandlerHuawei):
 
         pkg = HuaweiSppPackage.change_rq(
             b"\x2b\x49",
-            _build_payload(mode_id, mode_str, data, 1)
+            _build_payload(mode_id, mode_str, data, self.w_custom_write_action)
         )
         await self.driver.send_package(pkg)
         await self.driver.put_property("sound", "equalizer_rows",
@@ -159,7 +155,7 @@ class OfbHuaweiEqualizerPresetHandler(OfbDriverHandlerHuawei):
 
         pkg = HuaweiSppPackage.change_rq(
             b"\x2b\x49",
-            _build_payload(mode_id, mode_str, data, 1)
+            _build_payload(mode_id, mode_str, data, self.w_custom_write_action)
         )
         await self.driver.send_package(pkg)
         await self.driver.put_property("sound", "equalizer_rows", value)
@@ -323,24 +319,10 @@ def _parse_custom_mode(data: bytes):
 def _build_payload(mode_id: int, mode_str: str, data: bytes | str, action: int):
     if isinstance(data, str):
         data = bytes.fromhex(data)
-    if mode_id in FAKE_BUILT_IN_PRESET_IDS:
-        # Same label as HUAWEI AI Life: preset id in decimal
-        label = str(mode_id & 0xFF).encode("utf8")
-    else:
-        label = _encode_label(mode_str)
     return [
         (1, bytes([mode_id & 0xFF])),
         (2, len(data)),
         (3, data),
-        (4, label),
+        (4, mode_str.encode("utf8")),
         (5, action),
     ]
-
-
-def _encode_label(label: str):
-    # Devices store labels in a 24-byte field and silently drop writes with longer ones
-    data = label.encode("utf8")
-    while len(data) > EQ_LABEL_MAX_BYTES:
-        label = label[:-1]
-        data = label.encode("utf8")
-    return data
