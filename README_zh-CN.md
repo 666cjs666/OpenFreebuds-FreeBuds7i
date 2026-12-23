@@ -1,9 +1,9 @@
 <div align="center">
 <img src="docs/logo.png" width="192px" alt="" />
 <h1>OpenFreebuds（华为 FreeBuds 7i 适配增强版）</h1>
-<p>在 Windows / Linux 上管理华为/荣耀无线耳机的桌面应用 —— 新增 <b>HUAWEI FreeBuds 7i</b> 完整适配、<b>空间音频</b> 与 <b>头部动作控制</b></p>
+<p>在 Windows / Linux / macOS 上管理华为/荣耀无线耳机的桌面应用 —— 新增 <b>HUAWEI FreeBuds 7i</b> 完整适配、<b>空间音频</b>、<b>头部动作控制</b> 与 <b>macOS Apple Silicon</b> 支持</p>
 <p>
-<a href="./README.md"><b>🌐 English README</b></a> | <a href="#windows-一键安装与使用freebuds-7i-推荐"><b>🚀 Windows 一键部署</b></a> | <a href="#赞赏支持"><b>☕ 请我喝杯咖啡</b></a>
+<a href="./README.md"><b>🌐 English README</b></a> | <a href="#windows-一键安装与使用freebuds-7i-推荐"><b>🚀 Windows 一键部署</b></a> | <a href="#macos-使用指南apple-silicon"><b>🍎 macOS 使用指南</b></a> | <a href="#赞赏支持"><b>☕ 请我喝杯咖啡</b></a>
 </p>
 <p>
 <img alt="Tray menu preview" src="docs/preview_0.png" />
@@ -17,6 +17,7 @@
 > - ✅ 新增 **空间音频（Spatial Audio）** 控制：支持 **关闭 / 固定 / 头部跟踪** 三档切换，同时集成在主窗口「音质」页与右下角**系统托盘右键菜单**中。
 > - ✅ 新增 **头部动作控制** 开关：在「其他设置」页一键开关点头接听 / 摇头拒接电话。
 > - ✅ 修复中文 Windows 兼容性：自动匹配 `zh-CN.qm` 简体中文界面、强制配置文件 UTF-8 读写、支持 `OPENFREEBUDS_STORAGE` 自定义数据目录（可整套部署在 D 盘不占 C 盘），并提供 Windows 一键部署脚本。
+> - ✅ 新增 **macOS（Apple Silicon `arm64`）** 适配与修复：修复 `qasync` 下本地 RPC 启动检测报错（`ClientOSError: Broken pipe`）、补齐 `_RFCOMMReader.readexactly()`、支持点击程序坞/「应用程序」图标（`kAEReopenApplication`）与菜单栏「设置…」置顶唤起主窗口，并将开机自启区分为 `--background` 后台静默模式。
 >
 > FreeBuds 7i 与 `2BB4` 扩展协议参考致谢 [ByteJuno/HuaweiPods-ColorOS](https://github.com/ByteJuno/HuaweiPods-ColorOS)。
 
@@ -29,6 +30,24 @@
    powershell -ExecutionPolicy Bypass -File .\scripts\windows_quick_setup.ps1
    ```
    脚本会自动在当前目录创建独立虚拟环境 `.venv`、安装全部依赖、编译界面与简体中文翻译、生成桌面快捷方式并自动启动软件。
+
+### macOS 使用指南（Apple Silicon）
+
+1. 先在 macOS **「系统设置 → 蓝牙」** 中配对并连接你的 **HUAWEI FreeBuds 7i**。
+2. 前往 [Releases](https://github.com/666cjs666/OpenFreebuds-FreeBuds7i/releases) 下载 `openfreebuds_0.19.0_macos_arm64.tar.gz`，解压后将 `OpenFreebuds.app` 拖入 `/Applications`（应用程序）文件夹。
+3. 打开 **OpenFreebuds**：
+   - 首次启动弹窗请求**蓝牙权限**时请点击允许。
+   - 因应用为本地自签（ad-hoc），若系统提示“无法验证开发者”，请在**「系统设置 → 隐私与安全性」**中点击“仍要打开”（或在终端执行一次 `xattr -dr com.apple.quarantine /Applications/OpenFreebuds.app`）。
+4. **使用说明**：
+   - 手动打开应用会直接显示主窗口；点击红叉关闭后软件会留在右上角菜单栏常驻，随时点击程序坞图标、「应用程序」中的 OpenFreebuds 或菜单栏 **「设置…」** 均可置顶唤回主窗口。
+   - 开机自启使用 `--background` 参数，登录时会在菜单栏静默启动。
+   - FreeBuds 7i 固件限制仅在佩戴耳机时切换降噪/透传模式才生效。
+
+   **从源码构建 macOS 应用（Apple Silicon / Intel）**：安装 Python 3.13/3.14（确保 `python` 命令在 PATH 中）、`pdm`、`just` 及 Qt6 的 `lrelease`（`brew install qttools just` 或使用 `pyside6-essentials` 内置的 `lrelease`）后执行：
+   ```bash
+   pdm install -G :all
+   just macos
+   ```
 
 OpenFreebuds 让你在 PC 上直接控制华为 FreeBuds 等无线耳机的各项设置。查看精确电量、切换降噪模式、调节内置均衡器、更改手势操作——无需安装手机应用即可在电脑上完成所有设备内设置。
 

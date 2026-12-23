@@ -235,9 +235,11 @@ class OfbQtMainWindow(Ui_OfbMainWindowDesign, IOfbMainWindow):
 
     def showEvent(self, e):
         e.accept()
-        self._ui_update_task = asyncio.create_task(self._update_loop())
+        if self._ui_update_task is None:
+            self._ui_update_task = asyncio.create_task(self._update_loop())
 
     def hideEvent(self, e):
         e.accept()
         if self._ui_update_task is not None:
             self._ui_update_task.cancel()
+            self._ui_update_task = None

@@ -2,7 +2,7 @@ import asyncio
 import json
 import logging
 
-from aiohttp import ClientConnectorError
+from aiohttp import ClientConnectionError
 
 from openfreebuds.constants import STORAGE_PATH
 from openfreebuds.manager.main import OfbManager
@@ -33,7 +33,7 @@ async def create(kwargs: dict = None):
     try:
         await test_online()
         instance.role = "client"
-    except ClientConnectorError:
+    except ClientConnectionError:
         instance.server_task = asyncio.create_task(run_rpc_server(instance, **kwargs))
 
     return instance

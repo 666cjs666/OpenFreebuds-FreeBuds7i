@@ -305,8 +305,7 @@ class OfbTrayIcon(IOfbTrayIcon):
                     event = OfbCoreEvent(kind, *args)
 
                     if event.kind_match(OfbEventKind.QT_BRING_SETTINGS_UP):
-                        self.ctx.main_window.show()
-                        self.ctx.main_window.activateWindow()
+                        self.ctx.show_main_window()
 
                     if event.kind_match(OfbEventKind.STATE_CHANGED) and args[0] == IOpenFreebuds.STATE_DESTROYED:
                         raise OfbServerDeadError("Server going to exit")

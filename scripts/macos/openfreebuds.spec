@@ -19,7 +19,7 @@ a = Analysis(
         ('../../openfreebuds/assets', 'openfreebuds/assets'),
         ('../../openfreebuds_qt/assets', 'openfreebuds_qt/assets'),
     ],
-    hiddenimports=[],
+    hiddenimports=['AppKit', 'Foundation'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

@@ -155,6 +155,25 @@ class _RFCOMMReader:
         del self._buffer[:n]
         return out
 
+    async def readexactly(self, n: int) -> bytes:
+        if n < 0:
+            raise ValueError("readexactly size can not be less than zero")
+        if n == 0:
+            return b""
+        while len(self._buffer) < n and not self._eof:
+            chunk = await self._bridge._queue.get()
+            if chunk is None:
+                self._eof = True
+                break
+            self._buffer.extend(chunk)
+        if len(self._buffer) < n:
+            partial = bytes(self._buffer)
+            self._buffer.clear()
+            raise asyncio.IncompleteReadError(partial, n)
+        out = bytes(self._buffer[:n])
+        del self._buffer[:n]
+        return out
+
 
 class _RFCOMMWriter:
     def __init__(self, transport: "IOBluetoothRFCOMMTransport", bridge: _Bridge):

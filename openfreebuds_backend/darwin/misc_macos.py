@@ -70,12 +70,12 @@ def _launch_agent_path() -> Path:
 def _program_arguments() -> list[str]:
     """Best-effort reconstruction of the command launchd should invoke."""
     if getattr(sys, "frozen", False):
-        return [sys.executable]
+        return [sys.executable, "--background"]
     cli = shutil.which("openfreebuds_qt")
     if cli:
-        return [cli]
+        return [cli, "--background"]
     # Fall back to the current Python with the entry-point module
-    return [sys.executable, "-m", "openfreebuds_qt"]
+    return [sys.executable, "-m", "openfreebuds_qt", "--background"]
 
 
 def _build_launch_agent_plist() -> dict:

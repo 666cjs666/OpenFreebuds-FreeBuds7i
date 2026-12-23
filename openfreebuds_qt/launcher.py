@@ -20,6 +20,9 @@ parser.add_argument('-c', '--client',
 parser.add_argument('-s', '--settings',
                     action="store_true",
                     help="Open settings after launch")
+parser.add_argument('--background',
+                    action="store_true",
+                    help="Start in background without opening settings window")
 parser.add_argument('--virtual-device',
                     help="Use virtual debug device, for UI testing")
 parser.add_argument("shortcut",

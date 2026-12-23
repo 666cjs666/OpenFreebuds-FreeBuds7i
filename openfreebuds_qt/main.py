@@ -82,6 +82,48 @@ class OfbQtApplication(IOfbQtApplication):
         self.event_loop = QEventLoop(self)
         self.close_event = asyncio.Event()
         self.aboutToQuit.connect(self.close_event.set)
+        self._macos_reopen_handler = None
+
+    def show_main_window(self):
+        if not self.main_window:
+            return
+        if self.main_window.isMinimized():
+            self.main_window.showNormal()
+        self.main_window.show()
+        self.main_window.raise_()
+        self.main_window.activateWindow()
+        if sys.platform == "darwin":
+            with suppress(Exception):
+                import AppKit
+                AppKit.NSApplication.sharedApplication().activateIgnoringOtherApps_(True)
+
+    def _install_macos_reopen_handler(self):
+        if sys.platform != "darwin" or self._macos_reopen_handler is not None:
+            return
+        try:
+            import struct
+            import AppKit
+            import Foundation
+
+            app_ctx = self
+
+            class _MacOSReopenHandler(Foundation.NSObject):
+                def handleReopen_withReplyEvent_(self, _event, _reply_event):
+                    if app_ctx.config.get("ui", "first_run_finished", False):
+                        app_ctx.show_main_window()
+
+            k_core_event_class = struct.unpack(">I", b"aevt")[0]
+            k_reopen_app = struct.unpack(">I", b"rapp")[0]
+            handler = _MacOSReopenHandler.alloc().init()
+            AppKit.NSAppleEventManager.sharedAppleEventManager().setEventHandler_andSelector_forEventClass_andEventID_(
+                handler,
+                "handleReopen:withReplyEvent:",
+                k_core_event_class,
+                k_reopen_app,
+            )
+            self._macos_reopen_handler = handler
+        except Exception:
+            log.debug("Failed to install macOS reopen handler", exc_info=True)
 
     @staticmethod
     def start(args):
@@ -137,13 +179,23 @@ class OfbQtApplication(IOfbQtApplication):
 
             # Show UI
             self.tray.show()
-            if not self.config.get("ui", "background", True) or self.args.settings:
-                self.main_window.show()
+            self._install_macos_reopen_handler()
+            show_on_start = (
+                not self.config.get("ui", "background", True)
+                or self.args.settings
+                or (
+                    sys.platform == "darwin"
+                    and not getattr(self.args, "background", False)
+                    and self.config.get("ui", "first_run_finished", False)
+                )
+            )
+            if show_on_start:
+                self.show_main_window()
 
             # System tray availability
             if not self.tray_available:
                 self.show_no_tray_warning()
-                self.main_window.show()
+                self.show_main_window()
             elif not self.config.get("ui", "first_run_finished", False):
                 OfbQtFirstRunDialog(self).show()
         except SystemExit as e:

@@ -1,9 +1,9 @@
 <div align="center">
 <img src="docs/logo.png" width="192px" alt="" />
 <h1>OpenFreebuds (HUAWEI FreeBuds 7i Enhanced Fork)</h1>
-<p>Desktop application to manage wireless headphones from HUAWEI/Honor — with <b>HUAWEI FreeBuds 7i</b>, <b>Spatial Audio</b>, and <b>Head Motion Control</b> support</p>
+<p>Desktop application to manage wireless headphones from HUAWEI/Honor — with <b>HUAWEI FreeBuds 7i</b>, <b>Spatial Audio</b>, <b>Head Motion Control</b>, and <b>macOS Apple Silicon</b> support</p>
 <p>
-<a href="./README_zh-CN.md"><b>🇨🇳 简体中文说明</b></a> | <a href="#windows-quick-start-for-freebuds-7i"><b>🚀 Windows Quick Start</b></a> | <a href="#support--donate"><b>☕ Donate / 打赏支持</b></a>
+<a href="./README_zh-CN.md"><b>🇨🇳 简体中文说明</b></a> | <a href="#windows-quick-start-for-freebuds-7i"><b>🚀 Windows Quick Start</b></a> | <a href="#macos-quick-start-apple-silicon"><b>🍎 macOS Quick Start</b></a> | <a href="#support--donate"><b>☕ Donate / 打赏支持</b></a>
 </p>
 <p>
 <img alt="Tray menu preview" src="docs/preview_0.png" />
@@ -17,6 +17,7 @@
 > - ✅ **Spatial Audio (`0x2B/0xB4` feature `0x18`)**: Switch between **Off / Fixed / Head tracking** directly from the **Sound quality** settings page and the **system tray right-click menu**.
 > - ✅ **Head Motion Control (`0x2B/0xB4` feature `0x0B`)**: Toggle nod-to-answer / shake-to-reject calls in **Other settings**.
 > - ✅ **Windows & Chinese Locale Fixes**: Auto-detect `zh_CN` → `zh-CN.qm`, UTF-8 config encoding fix, optional `OPENFREEBUDS_STORAGE` portable data directory, and a one-click Windows setup script.
+> - ✅ **macOS (Apple Silicon `arm64`) Support**: Fixes `qasync` RPC startup error (`ClientOSError: Broken pipe`), adds `_RFCOMMReader.readexactly()` compatibility, handles macOS `Reopen` (`kAEReopenApplication`) & foreground window activation when clicking the Dock/Applications icon or tray **Settings…**, and separates `--background` login autostart.
 >
 > Protocol references for FreeBuds 7i & `2BB4` extended features are credited to [ByteJuno/HuaweiPods-ColorOS](https://github.com/ByteJuno/HuaweiPods-ColorOS).
 
@@ -29,6 +30,18 @@
    powershell -ExecutionPolicy Bypass -File .\scripts\windows_quick_setup.ps1
    ```
    This sets up an isolated `.venv` inside the folder, compiles Qt UI & translations, creates a Desktop shortcut, and launches OpenFreebuds automatically.
+
+### macOS Quick Start (Apple Silicon)
+
+1. Pair and connect your **HUAWEI FreeBuds 7i** in **System Settings → Bluetooth**.
+2. Download `openfreebuds_0.19.0_macos_arm64.tar.gz` from [Releases](https://github.com/666cjs666/OpenFreebuds-FreeBuds7i/releases), extract it, and drag `OpenFreebuds.app` into `/Applications`.
+3. Open **OpenFreebuds** from Applications or Spotlight:
+   - Grant **Bluetooth** permission when prompted.
+   - Because the build is locally ad-hoc signed, if macOS warns that the developer cannot be verified, go to **System Settings → Privacy & Security → Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/OpenFreebuds.app` once in Terminal).
+4. **Usage notes**:
+   - Launching manually opens the main window; closing it keeps OpenFreebuds running in the top-right menu bar. Click the Dock/Applications icon or menu bar **Settings…** anytime to bring the main window back to front.
+   - Login autostart uses `--background` so it starts quietly in the menu bar.
+   - FreeBuds 7i firmware only applies ANC/Awareness mode changes while earbuds are worn.
 
 This application allows to control HUAWEI FreeBuds earphone settings from PC. Check exact battery level, toggle noise cancellation, control built-in equalizer, change gestures, and all other in-device settings and features are now available without official mobile application.
 
@@ -133,12 +146,12 @@ Build from sources
 - Python (3.13+), [PDM](https://pdm-project.org/en/latest/);
 - Qt 6.0+ development tools, at least Linguist's `lrelease`.
 
-**macOS** (experimental, tested only on Intel-based macOS):
-- [Python](https://www.python.org/downloads/) (3.13+), [PDM](https://pdm-project.org/en/latest/);
+**macOS** (Apple Silicon `arm64` & Intel):
+- [Python](https://www.python.org/downloads/) (3.13 / 3.14), [PDM](https://pdm-project.org/en/latest/);
   - PDM with python from website can be added via `pip3 install -U pipx && python3 -m pipx install pdm && python3 -m pipx ensurepath`;
-  - For now, if using python from homebrew, you must symlink it to `python` since scripts doesn't use `python3` command;
+  - For now, if using python from homebrew, you must symlink it to `python` since scripts don't use `python3` command;
 - [Just](https://github.com/casey/just) (`brew install just`);
-- Qt 6.0+ development tools, at least Linguist's `lrelease` (`brew install qttools`).
+- Qt 6.0+ development tools, at least Linguist's `lrelease` (`brew install qttools`, or `pyside6-essentials` which bundles `PySide6/lrelease`).
 
 ### Prepare environment
 

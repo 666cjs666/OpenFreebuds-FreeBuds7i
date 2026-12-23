@@ -16,7 +16,7 @@ def test_frozen_autostart_uses_bundle_executable(monkeypatch, cli):
     monkeypatch.setattr(sys, "executable", executable)
     monkeypatch.setattr(misc_macos.shutil, "which", lambda _: cli)
 
-    assert misc_macos._program_arguments() == [executable]
+    assert misc_macos._program_arguments() == [executable, "--background"]
 
 
 @pytest.mark.parametrize("cli", [None, "/Volumes/External SSD/dev/bin/openfreebuds_qt"])
@@ -26,7 +26,7 @@ def test_source_autostart_preserves_python_entry_point(monkeypatch, cli):
     monkeypatch.setattr(sys, "executable", executable)
     monkeypatch.setattr(misc_macos.shutil, "which", lambda _: cli)
 
-    expected = [cli] if cli else [executable, "-m", "openfreebuds_qt"]
+    expected = [cli, "--background"] if cli else [executable, "-m", "openfreebuds_qt", "--background"]
     assert misc_macos._program_arguments() == expected
 
 
@@ -59,6 +59,6 @@ async def test_enable_autostart_registers_bundle_for_next_login(monkeypatch, tmp
     await misc_macos.set_run_at_boot(True)
 
     agent = plistlib.loads(path.read_bytes())
-    assert agent["ProgramArguments"] == [executable]
+    assert agent["ProgramArguments"] == [executable, "--background"]
     assert agent["RunAtLoad"] is True
     assert calls == [("enable", "gui/501/pw.mmk.OpenFreebuds")]

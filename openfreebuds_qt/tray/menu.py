@@ -204,9 +204,7 @@ class OfbQtTrayMenu(OfbQtTrayMenuCommon):
             await OfbQtDependencyMissingDialog(self, list(e.args)).get_user_response()
 
     def do_settings(self):
-        if self.ctx.main_window.isVisible():
-            self.ctx.main_window.activateWindow()
-        self.ctx.main_window.show()
+        self.ctx.show_main_window()
 
     @asyncSlot()
     async def do_bugreport(self):

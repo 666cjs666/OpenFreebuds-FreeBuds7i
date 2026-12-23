@@ -28,5 +28,8 @@ class IOfbQtApplication(QApplication):
     tray: IOfbTrayIcon
     updater_service: OfbQtUpdaterService
 
+    def show_main_window(self):
+        raise NotImplementedError("Not implemented")
+
     async def exit(self, ret_code: int = 0):
         raise NotImplementedError("Not implemented")
